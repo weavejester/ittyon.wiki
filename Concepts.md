@@ -28,6 +28,8 @@ The op is a keyword of either `:assert`, which adds a new fact, or `:revoke`, wh
 
 Transitions are applied to a state with the `ittyon.core/commit` function. Committing involves three operations: validation, indexing and reactions.
 
-**Validation** determines whether a transition is valid for a particular state. If it isn't valid, committing the transition will have no effect on the state.
+**Validation** determines whether a transition is valid for a particular state. If a transaction isn't valid, committing it will have no effect on the state.
 
-**Indexing** allows data to be more efficiently queried. Each time a transition is successfully committed to the state, the state's indexes must be updated.
+**Indexing** allows state data to be more efficiently queried. Each time a transition is successfully committed to the state, the state's indexes must be updated.
+
+**Reactions** are triggered by a change in state or time, and produce a list of transitions to be applied to the state. A single transition applied by the user may trigger many reaction transitions.
