@@ -27,3 +27,5 @@ Facts can be added or removed to a state through the use of **transitions**. Tra
 The op is a keyword of either `:assert`, which adds a new fact, or `:revoke`, which removes an existing fact.
 
 Transitions are applied to a state with the `ittyon.core/commit` function. Committing involves three operations: **validation**, **indexing** and **reactions**.
+
+Validation determines whether a transition is valid for a particular state. If it isn't valid, committing the transition will have no effect on the state.
