@@ -31,7 +31,7 @@ Data correctness is important, so we'll pull in the [Intentions](https://github.
   (and (number? v) (>= v 0)))
 ```
 
-### Changing the state
+### State transitions
 
 Now we're in a position to commit to the state. Let's take a look at it:
 
@@ -55,7 +55,7 @@ Giving this entity the `::i/live?` aspect will add it to the state.
 Now if we look at the facts contained in the state:
 
 ```clojure
-(i/facts state)
+(i/facts @state)
 => ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512])
 ```
 
@@ -68,7 +68,7 @@ Now that the entity is live, we can add the timer aspect.
 Unsurprisingly, there are now two facts:
 
 ```clojure
-(i/facts state)
+(i/facts @state)
 => ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512]
     [#uuid "9c145422-..." :user/timer 10 1408752454796])
 ```
@@ -78,7 +78,7 @@ Let's experiment with changing the bomb's timer to another value.
 ```clojure
 (swap! state i/commit [:assert bomb ::timer 5 (i/time)])
 
-(i/facts state)
+(i/facts @state)
 => ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512]
     [#uuid "9c145422-..." :user/timer 5 1408752454796])
 ```
@@ -118,13 +118,41 @@ Because Ittyon's state structure is immutable, we can test that this works witho
 
 And there's the empty state. The bomb's timer has reached zero, and has been destroyed, or would be, if we used `swap!` to update the state atom instead of just peeking at the value.
 
+### Reacting to time
+
 Ideally the bomb's timer should also count down over time. To do this we create a reaction for a `:tick` event. This is a similar structure to a transition, but lacks the `value` element:
 
 ```clojure
 [:tick entity aspect time]
 ```
 
-We can determine the value of timer by working out the difference between when the timer was set and the current time. Ittyon uses time in milliseconds, so if we want the timer to work in seconds we'll need to divide by 1000.
+We can determine the value of timer by working out the difference between when the timer was last changed and the current time. To find when the timer was changed, we need to query the state.
+
+The default empty state looks like this:
+
+```clojure
+{:snapshot {}
+ :index {:eavt {}
+         :aevt {}
+         :avet {}}}
+```
+
+The state index allows us to efficiently query the state. By default there are three indexes, and their names correspond to the order of the indexed data.
+
+```clojure
+{:eavt {entity {aspect {value time}}}
+ :aevt {aspect {entity {value time}}}
+ :avet {aspect {value {entity time}}}
+```
+
+We know the entity and aspect, but need to discover the value and time. Let's use the `:eavt` index to look them up:
+
+```clojure
+(get-in @state [:index :eavt bomb ::timer])
+=> {5 1408752454796}
+```
+
+Because `::timer` derives from `::i/singular`, we know that this map has only one entry, making destructuring it easier. We can now produce a reaction that sets the timer.
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
@@ -133,3 +161,5 @@ We can determine the value of timer by working out the difference between when t
         v1        (max 0 (- v0 diff))]
     [[:assert bomb ::timer v1 (i/time)]]))
 ```
+
+Ittyon uses time in milliseconds, but we want the timer to work in seconds, so the time difference has been divided by 1000. We also want to prevent the timer from falling below zero, so we're using `max` to force an minimum of 0.
