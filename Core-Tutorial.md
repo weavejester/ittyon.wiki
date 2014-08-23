@@ -130,6 +130,6 @@ We can determine the value of timer by working out the difference between when t
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
   (let [[[v0 t0]] (get-in state [:index :eavt e a])
         diff      (/ (- t1 t0) 1000)
-        v1        (max 0 (- v0 diff)]
+        v1        (max 0 (- v0 diff))]
     [[:assert bomb ::timer v1 (i/time)]]))
 ```
