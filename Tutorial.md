@@ -68,3 +68,27 @@ Unsurprisingly, there are now two facts:
 => ([#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :ittyon.core/live? true 1408752302512]
     [#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :user/timer 10 1408752454796])
 ```
+
+Let's experiment with changing the bomb's timer to another value.
+
+```clojure
+(swap! state i/commit [:assert bomb ::timer 5 (i/time)])
+
+(i/facts state)
+=> ([#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :ittyon.core/live? true 1408752302512]
+    [#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :user/timer 5 1408752454796])
+```
+
+As you may have expected, the old fact about the timer has been removed, and the new fact takes its place. This is a result of deriving `::timer` from `::i/singular`.
+
+We can also try changing the value to something invalid:
+
+```clojure
+(swap! state i/commit [:assert bomb ::timer -1 (i/time)])
+
+(i/facts state)
+=> ([#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :ittyon.core/live? true 1408752302512]
+    [#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :user/timer 5 1408752454796])
+```
+
+In this case, the transition is ignored, and the state remains unchanged.
