@@ -111,3 +111,13 @@ Because Ittyon's state structure is immutable, we can test that this works witho
 ```
 
 And there's the empty state. The bomb's timer has reached zero, and has been destroyed, or would be, if we used `swap!` to update the state atom instead of just peeking at the value.
+
+Ideally the bomb's timer should also count down over time. To do this we create a reaction for a `:tick` event. This isn't a transition, so the arguments are a little different, lacking a "value" element.
+
+```clojure
+(defconduct i/-react [:tick ::timer] [state [o e a t1]]
+  (let [[v0 t0] (first (get-in state [:index :eavt e a]))
+        v1      (int (/ (- t1 t0) 1000))]
+    (if (not= v0 v0)
+      [[:assert bomb ::timer v1 (i/time)]])))
+```
