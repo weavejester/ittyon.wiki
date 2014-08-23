@@ -110,4 +110,4 @@ Because Ittyon's state structure is immutable, we can test that this works witho
 => ()
 ```
 
-And there's the empty state. The bomb's timer has reached zero, and has been destroyed.
+And there's the empty state. The bomb's timer has reached zero, and has been destroyed, or would be, if we used `swap!` to update the state atom instead of just peeking at the value.
