@@ -156,10 +156,11 @@ Because `::timer` derives from `::i/singular`, we know that this map will only e
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
-  (let [[v0 t0] (first (get-in state [:index :eavt e a])
-        diff    (/ (- t1 t0) 1000)
+  (let [[v0 t0] (first (get-in state [:index :eavt e a]))
+        diff    (/ (- t1 t0) 1000.0)
         v1      (max 0 (- v0 diff))]
-    [[:assert bomb ::timer v1 (i/time)]]))
+    (if (not= v0 v1)
+      [[:assert e a v1 t1]])))
 ```
 
-Ittyon uses time in milliseconds, but we want the timer to work in seconds, so the time difference has been divided by 1000. We also want to prevent the timer from falling below zero, so we're using `max` to force an minimum of 0.
+Ittyon uses time in milliseconds, but we want the timer to work in seconds, so the time difference is divided by 1000. We also want to prevent the timer from falling below zero, so we're using `max` to force an minimum of 0 (as `(max 0 -1)` is `0`).
