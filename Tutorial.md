@@ -28,3 +28,43 @@ Data correctness is important, so we'll pull in the [Intentions](https://github.
 (defconduct i/-valid? [:assert ::timer] [state [o e a v t]]
   (and (integer? v) (>= v 0)))
 ```
+
+Now we're in a position to commit to the state. Let's take a look at it:
+
+```clojure
+(i/facts @state)
+=> ()
+```
+
+As expected, there's nothing in there yet, so let's define a new entity. By default, entities are just UUIDs, and Ittyon provides a function for generating them.
+
+```clojure
+(def bomb (i/uuid))
+```
+
+Giving this entity the `::i/live?` aspect will add it to the state.
+
+```clojure
+(swap! state i/commit [:assert bomb ::i/live? true (i/time)])
+```
+
+Now if we look at the facts contained in the state:
+
+```clojure
+(i/facts state)
+=> ([#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :ittyon.core/live? true 1408752302512])
+```
+
+Now that the entity is live, we can add the timer aspect.
+
+```clojure
+(swap! state i/commit [:assert bomb ::timer 10 (i/time)])
+```
+
+Unsurprisingly, there are now two facts:
+
+```clojure
+(i/facts state)
+=> ([#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :ittyon.core/live? true 1408752302512]
+    [#uuid "9c145422-aa6a-40be-a017-893c86a7f4df" :user/timer 10 1408752454796])
+```
