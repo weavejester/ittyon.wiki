@@ -92,3 +92,22 @@ We can also try changing the value to something invalid:
 ```
 
 In this case, the transition is ignored, and the state remains unchanged.
+
+So we have an aspect with validation, but currently it doesn't actually do anything. This is where reactions come in. An reaction can be defined for when an aspect is asserted or revoked, and is a way of making the state respond to events.
+
+In this case, we'll create a reaction that destroys the entity when the timer reaches zero. Destroying an entity can be achieved by revoking the `::i/live?` aspect.
+
+```clojure
+(defconduct i/-react [:assert ::timer] [state [o e a v t]]
+  (if (zero? v)
+    [[:revoke e ::i/live? true t]]))
+```
+
+Because Ittyon's state structure is immutable, we can test that this works without changing the value of the `state` atom.
+
+```clojure
+(i/facts (i/commit @state [:assert bomb ::timer 0 (i/time)]))
+=> ()
+```
+
+And there's the empty state. The bomb's timer has reached zero, and has been destroyed.
