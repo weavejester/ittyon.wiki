@@ -128,7 +128,7 @@ We can determine the value of timer by working out the difference between when t
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
-  (let [[v0 t0] (first (get-in state [:index :eavt e a]))
-        diff    (/ (- t1 t0) 1000)]
+  (let [[[v0 t0]] (get-in state [:index :eavt e a])
+        diff      (/ (- t1 t0) 1000)]
     [[:assert bomb ::timer (+ v0 diff) (i/time)]]))
 ```
