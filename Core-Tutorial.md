@@ -152,13 +152,13 @@ We know the entity and aspect, but need to discover the value and time. Let's us
 => {5 1408752454796}
 ```
 
-Because `::timer` derives from `::i/singular`, we know that this map has only one entry, making destructuring it easier. We can now produce a reaction that sets the timer.
+Because `::timer` derives from `::i/singular`, we know that this map will only ever have one entry.
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
-  (let [[[v0 t0]] (get-in state [:index :eavt e a])
-        diff      (/ (- t1 t0) 1000)
-        v1        (max 0 (- v0 diff))]
+  (let [[v0 t0] (first (get-in state [:index :eavt e a])
+        diff    (/ (- t1 t0) 1000)
+        v1      (max 0 (- v0 diff))]
     [[:assert bomb ::timer v1 (i/time)]]))
 ```
 
