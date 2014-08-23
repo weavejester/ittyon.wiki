@@ -14,7 +14,7 @@ Next we define a state, which will be kept inside an atom so it can be mutated:
 (def state (atom i/empty-state))
 ```
 
-In order to alter this state, we need a valid aspect. For this tutorial, we'll construct a `::timer` aspect that holds a non-negative integer, and counts down over time.
+In order to alter this state, we need a valid aspect. For this tutorial, we'll construct a `::timer` aspect that holds a non-negative number, and counts down over time.
 
 Each entity is allowed only one timer, so we derive from both `::i/aspect` and `::i/singular`.
 
@@ -28,7 +28,7 @@ Data correctness is important, so we'll pull in the [Intentions](https://github.
 (require '[intentions.core :refer [defconduct]])
 
 (defconduct i/-valid? [:assert ::timer] [state [o e a v t]]
-  (and (integer? v) (>= v 0)))
+  (and (number? v) (>= v 0)))
 ```
 
 ### Changing the state
@@ -118,12 +118,17 @@ Because Ittyon's state structure is immutable, we can test that this works witho
 
 And there's the empty state. The bomb's timer has reached zero, and has been destroyed, or would be, if we used `swap!` to update the state atom instead of just peeking at the value.
 
-Ideally the bomb's timer should also count down over time. To do this we create a reaction for a `:tick` event. This isn't a transition, so the arguments are a little different, lacking a "value" element.
+Ideally the bomb's timer should also count down over time. To do this we create a reaction for a `:tick` event. This is a similar structure to a transition, but lacks the `value` element:
+
+```clojure
+[:tick entity aspect time]
+```
+
+We can determine the value of timer by working out the difference between when the timer was set and the current time. Ittyon uses time in milliseconds, so if we want the timer to work in seconds we'll need to divide by 1000.
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
   (let [[v0 t0] (first (get-in state [:index :eavt e a]))
-        v1      (int (/ (- t1 t0) 1000))]
-    (if (not= v0 v0)
-      [[:assert bomb ::timer v1 (i/time)]])))
+        diff    (/ (- t1 t0) 1000)]
+    [[:assert bomb ::timer (+ v0 diff) (i/time)]]))
 ```
