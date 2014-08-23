@@ -1,5 +1,7 @@
 This tutorial will take you through the basics of the `ittyon.core` namespace. You may wish to go over the [[concepts]] of the system briefly before beginning.
 
+### Setting up
+
 Ready? Then let's start by requiring `ittyon.core`.
 
 ```clojure
@@ -28,6 +30,8 @@ Data correctness is important, so we'll pull in the [Intentions](https://github.
 (defconduct i/-valid? [:assert ::timer] [state [o e a v t]]
   (and (integer? v) (>= v 0)))
 ```
+
+### Changing the state
 
 Now we're in a position to commit to the state. Let's take a look at it:
 
@@ -92,6 +96,8 @@ We can also try changing the value to something invalid:
 ```
 
 In this case, the transition is ignored, and the state remains unchanged.
+
+### Reacting to change
 
 So we have an aspect with validation, but currently it doesn't actually do anything. This is where reactions come in. An reaction can be defined for when an aspect is asserted or revoked, and is a way of making the state respond to events.
 
