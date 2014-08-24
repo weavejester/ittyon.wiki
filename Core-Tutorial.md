@@ -164,3 +164,7 @@ Because `::timer` derives from `::i/singular`, we know that this map will only e
 ```
 
 Ittyon uses time in milliseconds, but we want the timer to work in seconds, so the time difference is divided by 1000. We also want to prevent the timer from falling below zero, so we're using `max` to force an minimum of 0 (as `(max 0 -1)` is `0`).
+
+### Changing the time
+
+The `ittyon.core/tick` function sends tick events to the state, which results in zero or more reactions. In this case, we have one reaction from `::timer`.
