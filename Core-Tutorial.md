@@ -31,7 +31,7 @@ Data correctness is important, so we'll pull in the [Intentions](https://github.
   (and (number? v) (>= v 0)))
 ```
 
-### State transitions
+### Changing the state
 
 Now we're in a position to commit to the state. Let's take a look at it:
 
@@ -97,7 +97,7 @@ We can also try changing the value to something invalid:
 
 In this case, the transition is ignored, and the state remains unchanged.
 
-### Reacting to change
+### Reacting to a change in state
 
 So we have an aspect with validation, but currently it doesn't actually do anything. This is where reactions come in. An reaction can be defined for when an aspect is asserted or revoked, and is a way of making the state respond to events.
 
@@ -118,7 +118,7 @@ Because Ittyon's state structure is immutable, we can test that this works witho
 
 And there's the empty state. The bomb's timer has reached zero, and has been destroyed, or would be, if we used `swap!` to update the state atom instead of just peeking at the value.
 
-### Reacting to time
+### Reacting to a change in time
 
 Ideally the bomb's timer should also count down over time. To do this we create a reaction for a `:tick` event. This is a similar structure to a transition, but lacks the `value` element:
 
