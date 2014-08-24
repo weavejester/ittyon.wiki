@@ -46,7 +46,7 @@ As expected, there's nothing in there yet, so let's define a new entity. By defa
 (def bomb (i/uuid))
 ```
 
-Giving this entity the `::i/live?` aspect will add it to the state.
+Next we need to add this entity to the state. We can do this with the `ittyon.core/commit` function and the special `::i/live?` aspect. This aspect needs to be committed to add a new entity to a state.
 
 ```clojure
 (swap! state i/commit [:assert bomb ::i/live? true (i/time)])
@@ -168,3 +168,29 @@ Ittyon uses time in milliseconds, but we want the timer to work in seconds, so t
 ### Changing the time
 
 The `ittyon.core/tick` function sends tick events to the state, which results in zero or more reactions. In this case, we have one reaction from `::timer`.
+
+```clojure
+(swap! state i/tick (i/time))
+```
+
+This will likely result in an empty state, as the timer will have expired and have destroyed the bomb entity as a reaction.
+
+So let's start from the top, but this time we'll add a periodically executed `i/tick` in a background thread, courtesy of the `ittyon.core/periodically` function.
+
+```clojure
+(def stop-ticker!
+  (i/periodically 60 #(swap! state i/tick (i/time))))
+
+(swap! state i/commit [:assert bomb ::i/live? true (i/time)])
+(swap! state i/commit [:assert bomb ::timer 100 (i/time)])
+```
+
+If we query the state now, we should see the timer automatically decreasing over time:
+
+```clojure
+(i/facts @state)
+=> ([#uuid "9c145422-..." :user/timer 91.91800000000092 1408850043920]
+    [#uuid "9c145422-..." :ittyon.core/live? true 1408850035834])
+```
+
+The `ittyon.core/periodically` function returns a zero-argument function that, when called, stops the periodically thread. In the above case, this has been bound to `stop-ticker!`.
