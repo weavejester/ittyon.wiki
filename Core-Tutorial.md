@@ -192,3 +192,29 @@ If we query the state now, we should see the timer automatically decreasing over
 ```
 
 The `ittyon.core/periodically` function returns a zero-argument function that, when called, stops the periodically thread. In the above case, this has been bound to `stop-ticker!`.
+
+### Transactions
+
+It's often useful to group transitions. In Ittyon, an ordered collection of transitions is called a transaction, and can be applied to a state with `ittyon.core/transact`:
+
+```clojure
+(swap! state i/transact
+       [[:assert bomb ::i/live? true (i/time)]
+        [:assert bomb ::timer 100 (i/time)]])
+```
+
+Not only is this obviously more convenient, `transact` also adds the last transaction to the `:last-transact` key on the state.
+
+```clojure
+(:last-transact @state)
+=> [[:assert bomb ::i/live? true (i/time)]
+    [:assert bomb ::timer 100 (i/time)]]
+```
+
+This allows watches set on the state atom to know which transitions have been committed to the atom since it was last changed. For example, we could log all transitions to STDOUT:
+
+```clojure
+(add-watch state :logger (fn [_ _ _ s] (doseq [t (:last-transact s)] (prn t)))
+```
+
+We can also use this to set up other side-effectful operations in a way that's minimally invasive.
