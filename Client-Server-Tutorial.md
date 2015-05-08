@@ -1,0 +1,1 @@
+Ittyon includes a way for one or more clients to share state through a central server.
