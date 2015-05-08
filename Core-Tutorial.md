@@ -214,7 +214,10 @@ Not only is this obviously more convenient, `transact` also adds the last transa
 This allows watches set on the state atom to know which transitions have been committed to the atom since it was last changed. For example, we could log all transitions to STDOUT:
 
 ```clojure
-(add-watch state :logger (fn [_ _ _ s] (doseq [t (:last-transact s)] (prn t)))
+(add-watch state :logger
+           (fn [_ _ _ s]
+             (doseq [t (:last-transact s)]
+               (prn t)))
 ```
 
 We can also use this to set up other side-effectful operations in a way that's minimally invasive.
