@@ -16,10 +16,10 @@ Next we define a new, empty state, which will be kept inside an atom so it can b
 
 In order to alter this state, we need a valid aspect. For this tutorial, we'll construct a `::timer` aspect that holds a non-negative number, and counts down over time.
 
-Each entity is allowed only one timer, so we derive from both `::i/aspect` and `::i/singular`.
+Each entity is allowed only one timer, so we derive from both `:ittyon/aspect` and `:ittyon/singular`.
 
 ```clojure
-(i/derive ::timer ::i/aspect ::i/singular)
+(i/derive ::timer :ittyon/aspect :ittyon/singular)
 ```
 
 Data correctness is important, so we'll pull in the [Intentions](https://github.com/weavejester/intentions) library and define a validation conduct for the aspect.
@@ -46,17 +46,17 @@ As expected, there's nothing in there yet, so let's define a new entity. By defa
 (def bomb (i/uuid))
 ```
 
-Next we need to add this entity to the state. We can do this with the `ittyon.core/commit` function and the special `::i/live?` aspect. This aspect needs to be committed to add a new entity to a state.
+Next we need to add this entity to the state. We can do this with the `ittyon.core/commit` function and the special `:ittyon/live?` aspect. This aspect needs to be committed to add a new entity to a state.
 
 ```clojure
-(swap! state i/commit [:assert bomb ::i/live? true (i/time)])
+(swap! state i/commit [:assert bomb :ittyon/live? true (i/time)])
 ```
 
 Now if we look at the facts contained in the state:
 
 ```clojure
 (i/facts @state)
-=> ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512])
+=> ([#uuid "9c145422-..." :ittyon/live? true 1408752302512])
 ```
 
 Now that the entity is live, we can add the timer aspect.
@@ -69,7 +69,7 @@ Unsurprisingly, there are now two facts:
 
 ```clojure
 (i/facts @state)
-=> ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512]
+=> ([#uuid "9c145422-..." :ittyon/live? true 1408752302512]
     [#uuid "9c145422-..." :user/timer 10 1408752454796])
 ```
 
@@ -79,11 +79,11 @@ Let's experiment with changing the bomb's timer to another value.
 (swap! state i/commit [:assert bomb ::timer 5 (i/time)])
 
 (i/facts @state)
-=> ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512]
+=> ([#uuid "9c145422-..." :ittyon/live? true 1408752302512]
     [#uuid "9c145422-..." :user/timer 5 1408752454796])
 ```
 
-As you may have expected, the old fact about the timer has been removed, and the new fact takes its place. This is a result of deriving `::timer` from `::i/singular`.
+As you may have expected, the old fact about the timer has been removed, and the new fact takes its place. This is a result of deriving `::timer` from `:ittyon/singular`.
 
 We can also try changing the value to something invalid:
 
@@ -91,7 +91,7 @@ We can also try changing the value to something invalid:
 (swap! state i/commit [:assert bomb ::timer -1 (i/time)])
 
 (i/facts state)
-=> ([#uuid "9c145422-..." :ittyon.core/live? true 1408752302512]
+=> ([#uuid "9c145422-..." :ittyon/live? true 1408752302512]
     [#uuid "9c145422-..." :user/timer 5 1408752454796])
 ```
 
@@ -106,7 +106,7 @@ In this case, we'll create a reaction that destroys the entity when the timer re
 ```clojure
 (defconduct i/-react [:assert ::timer] [state [o e a v t]]
   (if (zero? v)
-    [[:revoke e ::i/live? true t]]))
+    [[:revoke e :ittyon/live? true t]]))
 ```
 
 Because Ittyon's state structure is immutable, we can test that this works without changing the value of the `state` atom.
@@ -150,7 +150,7 @@ We know the entity and aspect, but need to discover the value and time. Let's us
 => {5 1408752454796}
 ```
 
-Because `::timer` derives from `::i/singular`, we know that this map will only ever have one entry.
+Because `::timer` derives from `:ittyon/singular`, we know that this map will only ever have one entry.
 
 ```clojure
 (defconduct i/-react [:tick ::timer] [state [o e a t1]]
@@ -179,7 +179,7 @@ So let's start from the top, but this time we'll add a periodically executed `i/
 (def stop-ticker!
   (i/periodically 60 #(swap! state i/tick (i/time))))
 
-(swap! state i/commit [:assert bomb ::i/live? true (i/time)])
+(swap! state i/commit [:assert bomb :ittyon/live? true (i/time)])
 (swap! state i/commit [:assert bomb ::timer 100 (i/time)])
 ```
 
@@ -188,7 +188,7 @@ If we query the state now, we should see the timer automatically decreasing over
 ```clojure
 (i/facts @state)
 => ([#uuid "9c145422-..." :user/timer 91.91800000000092 1408850043920]
-    [#uuid "9c145422-..." :ittyon.core/live? true 1408850035834])
+    [#uuid "9c145422-..." :ittyon/live? true 1408850035834])
 ```
 
 The `ittyon.core/periodically` function returns a zero-argument function that, when called, stops the periodically thread. In the above case, this has been bound to `stop-ticker!`.
@@ -199,7 +199,7 @@ It's often useful to group transitions. In Ittyon, an ordered collection of tran
 
 ```clojure
 (swap! state i/transact
-       [[:assert bomb ::i/live? true (i/time)]
+       [[:assert bomb :ittyon/live? true (i/time)]
         [:assert bomb ::timer 100 (i/time)]])
 ```
 
@@ -207,7 +207,7 @@ Not only is this obviously more convenient, `transact` also adds the last transa
 
 ```clojure
 (:last-transact @state)
-=> [[:assert bomb ::i/live? true (i/time)]
+=> [[:assert bomb :ittyon/live? true (i/time)]
     [:assert bomb ::timer 100 (i/time)]]
 ```
 
